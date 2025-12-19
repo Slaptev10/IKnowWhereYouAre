@@ -4,17 +4,35 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>IKnowWhereYouAre</title>
+
+    <!-- Жуткий шрифт (Creepster) -->
+    <link href="https://fonts.googleapis.com/css2?family=Creepster&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <div class="noise-layer"></div>
+    <div class="vignette-layer"></div>
+    <div class="screen-flash"></div>
+
     <div class="eye-container">
         <div class="eye">
-            <div class="pupil"></div>
+            <div class="eye-iris">
+                <div class="pupil"></div>
+            </div>
+            <div class="eye-veins"></div>
         </div>
     </div>
+
+    <!-- Финальный экран-послание -->
+    <div class="final-message" id="finalMessage">
+        <span>You are never alone...</span>
+    </div>
+
     <audio id="ambient" loop preload="auto">
         <source src="creepy-ambient.mp3" type="audio/mpeg">
     </audio>
+
     <script src="script.js"></script>
 </body>
 </html>

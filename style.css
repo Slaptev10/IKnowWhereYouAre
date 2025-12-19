@@ -1,84 +1,401 @@
-* { 
-    margin: 0; 
-    padding: 0; 
-    box-sizing: border-box; 
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
+/* Психоделичный жуткий фон + лёгкий heartbeat всей сцены */
 body {
-    height: 100vh; 
+    height: 100vh;
     overflow: hidden;
-    background: radial-gradient(circle at center, #0a0a0a 0%, #000 70%);
+    background:
+        radial-gradient(circle at 10% 0%, rgba(255,0,80,0.6), transparent 65%),
+        radial-gradient(circle at 90% 100%, rgba(0,120,200,0.6), transparent 65%),
+        radial-gradient(circle at center, #02040a 0%, #000000 70%);
     cursor: none;
     font-family: 'Courier New', monospace;
+    position: relative;
+    color: #c0c0c0;
+    animation:
+        bgPulse 7s ease-in-out infinite,
+        heartbeat 2.6s ease-in-out infinite;
 }
 
+/* Класс для тряски экрана при клике по глазу */
+body.shake {
+    animation: screenShake 0.25s linear;
+}
+
+/* Слой для «моргания» экрана */
+.screen-flash {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center,
+        rgba(255,255,255,0.85),
+        rgba(255,0,0,0.6),
+        rgba(0,0,0,0.9));
+    opacity: 0;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    z-index: 30;
+}
+
+/* Шум, виньетка, глич-линии и психоделические кольца */
+.noise-layer,
+.vignette-layer,
+.scanlines-layer,
+.rings-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* noise.png — полупрозрачный PNG с зерном */
+.noise-layer {
+    background-image: url("noise.png");
+    opacity: 0.18;
+    mix-blend-mode: soft-light;
+    animation: noiseMove 0.6s steps(4) infinite;
+}
+
+.vignette-layer {
+    background:
+        radial-gradient(circle at center,
+            transparent 0%,
+            rgba(0,0,0,0.7) 60%,
+            rgba(0,0,0,0.98) 100%);
+}
+
+/* Глич-сканлайны */
+.scanlines-layer {
+    background-image: linear-gradient(
+        to bottom,
+        rgba(255,0,0,0.1) 1px,
+        rgba(0,0,0,0.7) 2px,
+        transparent 3px
+    );
+    background-size: 100% 3px;
+    mix-blend-mode: overlay;
+    opacity: 0.4;
+    animation: scanMove 1.1s linear infinite;
+}
+
+/* Пульсирующие психоделические кольца */
+.rings-layer {
+    background:
+        radial-gradient(circle at center,
+            rgba(255,0,0,0.35) 0,
+            transparent 35%),
+        radial-gradient(circle at center,
+            rgba(0,255,200,0.22) 0,
+            transparent 55%),
+        radial-gradient(circle at center,
+            rgba(255,255,255,0.16) 0,
+            transparent 75%);
+    mix-blend-mode: screen;
+    opacity: 0.3;
+    animation: ringsPulse 6s ease-in-out infinite;
+}
+
+/* Контейнер глаза */
 .eye-container {
-    position: fixed; 
-    top: 50%; 
-    left: 50%; 
+    position: fixed;
+    top: 50%;
+    left: 50%;
     transform: translate(-50%, -50%);
-    width: 300px; 
-    height: 300px;
-    z-index: 1000;
+    width: 320px;
+    height: 320px;
+    z-index: 10;
 }
 
+/* Глазное яблоко */
 .eye {
-    width: 100%; 
-    height: 100%; 
-    background: radial-gradient(circle, #ff6b35 0%, #f7931e 40%, #d94f00 70%);
+    width: 100%;
+    height: 100%;
     border-radius: 50%;
     position: relative;
-    box-shadow: 
-        inset 0 0 50px rgba(0,0,0,0.8),
-        0 0 100px rgba(255,107,53,0.5),
-        0 0 200px rgba(247,147,30,0.3);
-    animation: pulse 2s infinite;
+    background:
+        radial-gradient(circle at 30% 25%, #ffffff 0%, #f0f0f0 22%, #d0d0d0 40%, #8f8f8f 62%, #3b3b3b 100%),
+        radial-gradient(circle at 70% 70%, rgba(255,0,0,0.2), transparent 70%);
+    box-shadow:
+        inset 0 0 60px rgba(0,0,0,0.9),
+        0 0 140px rgba(255,0,0,0.7),
+        0 0 260px rgba(170,0,0,0.55);
+    animation: eyePulse 3s ease-in-out infinite;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    cursor: pointer;
 }
 
-.pupil {
-    position: absolute; 
-    top: 50%; 
+/* Ховер-эффект — чтобы было понятно, что глаз кликабельный */
+.eye:hover {
+    transform: scale(1.05);
+    filter: drop-shadow(0 0 25px rgba(255,255,255,0.9));
+}
+
+/* Эффект нажатия на глаз */
+.eye.clicked {
+    transform: scale(0.9);
+    box-shadow:
+        inset 0 0 80px rgba(0,0,0,1),
+        0 0 200px rgba(255,0,0,0.9),
+        0 0 320px rgba(255,255,255,0.8);
+}
+
+/* Психоделический ореол вокруг глаза */
+.eye::after {
+    content: '';
+    position: absolute;
+    inset: -30px;
+    border-radius: 50%;
+    background:
+        conic-gradient(
+            from 0deg,
+            rgba(255,0,0,0.0) 0deg,
+            rgba(255,0,0,0.4) 90deg,
+            rgba(0,255,200,0.3) 180deg,
+            rgba(255,255,255,0.4) 270deg,
+            rgba(255,0,0,0.0) 360deg
+        );
+    mix-blend-mode: screen;
+    opacity: 0.25;
+    filter: blur(4px);
+    animation: haloSpin 10s linear infinite;
+}
+
+/* Радужка */
+.eye-iris {
+    position: absolute;
+    top: 50%;
     left: 50%;
-    width: 120px; 
-    height: 120px;
-    background: radial-gradient(circle, #000 0%, #1a1a1a 70%);
-    border-radius: 50%;
+    width: 58%;
+    height: 58%;
     transform: translate(-50%, -50%);
-    transition: transform 0.1s ease-out;
-    box-shadow: inset 0 0 30px rgba(255,0,0,0.3);
-}
-
-.pupil::after {
-    content: ''; 
-    position: absolute; 
-    top: 20%; 
-    left: 20%;
-    width: 40px; 
-    height: 40px;
-    background: #fff;
     border-radius: 50%;
-    box-shadow: 0 0 20px rgba(255,255,255,0.8);
-    animation: blink 4s infinite;
+    background:
+        conic-gradient(
+            from 0deg,
+            #ff3300 0deg,
+            #990000 60deg,
+            #220000 120deg,
+            #990000 180deg,
+            #ff3300 240deg,
+            #330000 300deg,
+            #990000 360deg
+        ),
+        radial-gradient(circle at center,
+            #180000 0%,
+            #7a0000 30%,
+            #cc3300 55%,
+            #400000 70%,
+            #070000 100%);
+    box-shadow:
+        0 0 30px rgba(0,0,0,1),
+        0 0 65px rgba(255,0,0,0.9);
+    overflow: hidden;
+    transition: transform 0.12s ease-out;
 }
 
-@keyframes pulse { 
-    0%, 100% { transform: scale(1); } 
-    50% { transform: scale(1.05); } 
+/* Зрачок */
+.pupil {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 30%;
+    height: 80%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, #000000 0%, #050505 60%, #111111 100%);
+    border-radius: 50% / 80%;
+    box-shadow:
+        0 0 40px rgba(0,0,0,1),
+        inset 0 0 28px rgba(255,0,0,0.6);
 }
 
-@keyframes blink { 
-    0%, 90%, 100% { opacity: 1; } 
-    95% { opacity: 0; } 
+/* Блики */
+.pupil::after {
+    content: '';
+    position: absolute;
+    top: 5%;
+    left: 18%;
+    width: 40%;
+    height: 23%;
+    background: radial-gradient(circle, rgba(255,255,255,0.9) 0%, transparent 70%);
+    border-radius: 50%;
+    opacity: 0.95;
 }
 
-body::before {
-    content: ''; 
-    position: fixed; 
-    top: 0; 
-    left: 0;
-    width: 100%; 
-    height: 100%;
-    background: radial-gradient(circle, transparent 20%, rgba(0,20,40,0.8) 100%);
-    pointer-events: none; 
-    z-index: 1;
+.pupil::before {
+    content: '';
+    position: absolute;
+    bottom: 8%;
+    right: 10%;
+    width: 18%;
+    height: 14%;
+    background: radial-gradient(circle, rgba(255,255,255,0.5) 0%, transparent 70%);
+    border-radius: 50%;
+    opacity: 0.6;
+}
+
+/* Кровавые прожилки */
+.eye-veins {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+        repeating-radial-gradient(circle at 20% 20%,
+            rgba(150,0,0,0.3) 0px,
+            transparent 7px,
+            transparent 15px),
+        repeating-radial-gradient(circle at 80% 60%,
+            rgba(120,0,0,0.25) 0px,
+            transparent 6px,
+            transparent 13px);
+    mix-blend-mode: multiply;
+    opacity: 0.7;
+}
+
+/* Фоновые фразы */
+.flash-text {
+    position: fixed;
+    font-size: 32px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.95);
+    text-shadow:
+        0 0 14px rgba(255,0,0,0.9),
+        0 0 30px rgba(255,255,255,0.95);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 20;
+    mix-blend-mode: screen;
+}
+
+/* Финальное послание — чёрный фон, без выделения текста */
+.final-message {
+    position: fixed;
+    inset: 0;
+    background: #000000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 1.2s ease;
+    z-index: 50;
+    -webkit-user-select: none;
+    -ms-user-select: none;
+    user-select: none; /* запрет выделения текста [web:120][web:132] */
+}
+
+/* Жуткий текст финальной фразы */
+.final-message span {
+    font-family: 'Creepster', system-ui, sans-serif;
+    font-size: 56px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: #fefefe;
+    text-shadow:
+        0 0 6px rgba(255,0,0,1),
+        0 0 20px rgba(255,0,0,0.9),
+        0 0 40px rgba(255,255,255,1);
+    position: relative;
+    animation: finalGlitch 2.8s infinite;
+}
+
+/* Показ финального послания */
+.final-message.visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Анимации */
+@keyframes eyePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+}
+
+@keyframes noiseMove {
+    0% { transform: translate(0,0); }
+    25% { transform: translate(-10px, 5px); }
+    50% { transform: translate(5px,-10px); }
+    75% { transform: translate(-5px,10px); }
+    100% { transform: translate(0,0); }
+}
+
+@keyframes scanMove {
+    0% { background-position-y: 0; }
+    100% { background-position-y: 100%; }
+}
+
+@keyframes bgPulse {
+    0%, 100% { filter: none; }
+    25% { filter: saturate(1.2) contrast(1.05); }
+    50% { filter: saturate(1.4) contrast(1.2) hue-rotate(-15deg); }
+    75% { filter: saturate(1.2) contrast(1.1); }
+}
+
+@keyframes haloSpin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@keyframes ringsPulse {
+    0%, 100% { transform: scale(1); opacity: 0.25; }
+    50% { transform: scale(1.15); opacity: 0.5; }
+}
+
+/* Сердцебиение сцены */
+@keyframes heartbeat {
+    0%, 20%, 100% { transform: scale(1); }
+    25% { transform: scale(1.02); }
+    30% { transform: scale(0.99); }
+    40% { transform: scale(1.03); }
+    50% { transform: scale(1); }
+}
+
+/* Тряска экрана */
+@keyframes screenShake {
+    0%   { transform: translate(0, 0); }
+    20%  { transform: translate(-4px, 3px); }
+    40%  { transform: translate(3px, -3px); }
+    60%  { transform: translate(-3px, 2px); }
+    80%  { transform: translate(2px, -3px); }
+    100% { transform: translate(0, 0); }
+}
+
+/* Глич-эффект финальной фразы */
+@keyframes finalGlitch {
+    0%, 100% {
+        transform: translate(0,0);
+        clip-path: inset(0 0 0 0);
+    }
+    8% {
+        transform: translate(-2px,-1px) skewX(1deg);
+        text-shadow:
+            2px 0 rgba(0,255,200,0.7),
+            -2px 0 rgba(255,0,0,0.9),
+            0 0 18px rgba(255,255,255,0.9);
+        clip-path: inset(0 0 15% 0);
+    }
+    16% {
+        transform: translate(3px,2px);
+        clip-path: inset(60% 0 0 0);
+    }
+    24% {
+        transform: translate(-3px,1px);
+        clip-path: inset(10% 0 20% 0);
+    }
+    32% {
+        transform: translate(1px,-2px) scale(1.04);
+        clip-path: inset(0 0 0 0);
+    }
+    48% {
+        transform: translate(-1px,2px);
+    }
+    64% {
+        transform: translate(1px,-1px) scale(0.98);
+    }
+    80% {
+        transform: translate(0,0);
+    }
 }
